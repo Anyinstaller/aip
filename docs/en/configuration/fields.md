@@ -7,6 +7,9 @@
 ```toml
 protocol = 1
 name = "Example App"
+appId = "com.example.app"         # recommended
+version = "1.2.3"                 # recommended
+versionCode = 10203               # recommended; upgrade ordering key
 icon = "assets/icon.ico"          # optional
 background = "assets/bg.avif"     # optional
 
@@ -20,6 +23,10 @@ createDesktopShortcut = true
 | --- | --- | --- | --- | --- |
 | `protocol` | integer | Yes | None | AIP protocol number; currently must be `1` |
 | `name` | string | Yes | None | Application display name |
+| `appId` | string | No | `name` | Stable application identity; explicitly setting it is strongly recommended |
+| `version` | string | No | None | Application version shown to users |
+| `versionCode` | integer | No | None | Monotonic version code used for upgrade/downgrade ordering |
+| `upgrade.allowDowngrade` | boolean | No | `false` | Whether a lower `versionCode` may be installed |
 | `icon` | string | No | Anyinstaller default icon | Icon path; local in source config, internal after packaging |
 | `background` | string | No | White | Background image, visual effect, or color |
 | `defaults.installLocation` | string | Yes | None | Default install location |
@@ -48,6 +55,49 @@ name = "Example App"
 - Must not contain control characters.
 - If it contains Windows filename-invalid characters (`\ / : * ? " < > |`), the backend must replace them with `_` when creating files/folders and strip trailing dots and spaces.
 - `name` does not participate in `defaults.installLocation`; the default location is given separately.
+
+## appId
+
+```toml
+appId = "com.example.app"
+```
+
+- Optional; when omitted, `name` is the application identity.
+- ASCII letters, digits, `.`, `-`, and `_` only; length 1–128.
+- It must remain stable across releases. Changing `name` must not change `appId`.
+- The backend stores it in the install receipt and refuses to overwrite an installation owned by another application.
+
+## version
+
+```toml
+version = "1.2.3"
+```
+
+- Optional, 1–64 characters, with no control characters.
+- It is display-only and does not order versions.
+- SemVer is recommended, but AIP does not require SemVer parsing.
+
+## versionCode
+
+```toml
+versionCode = 10203
+```
+
+- Optional non-negative integer; larger values are newer versions.
+- This is the only ordering key for upgrade, reinstall, and downgrade decisions.
+- A lower value than the installed version is a downgrade and is blocked by default. `[upgrade] allowDowngrade = true` opts in.
+- Without version codes, equal version strings are a reinstall; otherwise the order is unknown and the operation is treated as an upgrade.
+
+## upgrade.allowDowngrade
+
+```toml
+[upgrade]
+allowDowngrade = false
+```
+
+- Optional table; defaults to `false`.
+- With `false`, the backend must reject a lower `versionCode`.
+- `true` relaxes only version ordering. It never bypasses path, signature, hash, or ownership checks.
 
 ## icon
 
@@ -112,8 +162,14 @@ See [`examples/config.toml`](../../../examples/config.toml) for a complete sourc
 ```toml
 protocol = 1
 name = "Example App"
+appId = "com.example.app"
+version = "1.2.3"
+versionCode = 10203
 icon = "assets/icon.ico"
 background = "acrylic"
+
+[upgrade]
+allowDowngrade = false
 
 [defaults]
 installLocation = '%LocalAppData%\Programs\Example App'

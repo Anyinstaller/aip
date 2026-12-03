@@ -65,8 +65,8 @@ The stub launches two separate processes and passes only the pipe name:
 
 ## Relay rules
 
-- client → stub → backend: the three `set*` messages and `startInstall`.
-- backend → stub → client: `installFinished`.
+- client → stub → backend: optional `queryInstallState`, the three `set*` messages, and `startInstall`.
+- backend → stub → client: `installState`, optional `installProgress`, and `installFinished`.
 - client → stub: `readyToExit`, consumed by the stub.
 - The stub must forward in receive order and must not reorder, coalesce, or reserialize TOML bodies.
 - The stub parses only the frame `type` to recognize `readyToExit`; unknown types are forwarded unchanged.

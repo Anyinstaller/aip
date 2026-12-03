@@ -20,7 +20,7 @@ AIP v1 is Windows-only. An installer consists of three processes: stub, client, 
 | **stub** | Yes | Validate the package, create pipes, launch client/backend, relay both directions, end the session |
 | **client** | Yes | Show the GUI, collect settings, start the install, show the result |
 | **backend** | Yes | Remember settings, extract the payload, create shortcuts, report completion |
-| **config.toml** | Yes | Protocol number, name, icon, background, and defaults |
+| **config.toml** | Yes | Protocol number, stable app identity/version, icon, background, and defaults |
 | **payload.zip** | Yes | The application being installed |
 | **Optional assets** | No | Background, icon, runtime libraries, licenses, etc.; all embedded in `foo.exe` |
 
@@ -44,6 +44,7 @@ The client is the installation UI process:
 
 - Read the runtime `config.toml` and build the UI from `name`, `icon`, `background`, and `[defaults]`.
 - Let the user change the install location, Start Menu folder flag, and desktop shortcut flag.
+- Optionally send `queryInstallState` before installation to present fresh-install or upgrade state.
 - Send `setInstallLocation`, `setCreateStartMenuFolder`, and `setCreateDesktopShortcut`, then `startInstall`.
 - Receive `installFinished` and show success or failure.
 - Send `readyToExit` after all UI work is complete.
@@ -56,8 +57,9 @@ The backend performs the installation:
 
 - Initialize session state from `[defaults]` in `config.toml`.
 - Receive client settings and update state using last-write-wins.
-- On `startInstall`, strictly validate the install location and package assets.
-- Extract `payload.zip` into the install location.
+- On `startInstall`, strictly validate the install location, package assets, application identity, and version policy.
+- Extract `payload.zip` into a private staging directory and use a preserving overlay when an installation already exists.
+- Write the `.aip-install.toml` receipt after success.
 - Create the current user's Start Menu folder and desktop shortcut according to the flags; the shortcut target is determined by the backend from the payload.
 - Send exactly one `installFinished`.
 
@@ -73,4 +75,4 @@ The backend does not own the regular GUI. All path validation, shortcut target v
 
 ## Version
 
-The current specification is **AIP v1**, corresponding to `protocol = 1` in `config.toml`. Incompatible changes must increase the protocol number; see [Versioning and compatibility](../versioning.md).
+The current specification is **AIP v1**, corresponding to `protocol = 1` in `config.toml`. Upgrade fields, state messages, and install receipts are backward-compatible AIP v1 additions. Incompatible changes must still increase the protocol number; see [Versioning and compatibility](../versioning.md).

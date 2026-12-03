@@ -90,6 +90,12 @@ The following threats must be assumed:
 5. The packager must embed local image paths from the source config into `foo.exe` and rewrite them to package-internal paths; the packaged config must contain no local absolute paths.
 6. At runtime, an invalid asset path must fall back to the default icon or white background and log an error; reading an external path is forbidden.
 7. `%VAR%` expansion in the config must use the current process environment; unresolvable variables are errors and must not be left as literals to continue the install.
+8. `.aip-install.toml` must be a regular file at the install root, at most 64 KiB, with no reparse point and valid UTF-8/TOML.
+9. Validate receipt `schema`, `protocol`, and `appId`; refuse to overwrite an installation owned by another application.
+10. `payload.zip` must reject the reserved `.aip-install.toml` path so application data cannot forge a receipt.
+11. Upgrades must copy existing regular files and directories into a private staging tree, overlay the new payload, and roll back to the backup on failure.
+12. Upgrades must reject reparse points, symbolic links, or special objects in the existing install tree; user-data preservation must not bypass path checks.
+13. When both `versionCode` values are present, a lower new value requires `upgrade.allowDowngrade = true`; version policy must not bypass any other mandatory security requirement.
 
 ## 8. Network and execution
 

@@ -33,6 +33,10 @@ The distributed artifact is a single `foo.exe`. The client and backend never con
 - [Fields](configuration/fields.md)
 - [Background](configuration/background.md)
 
+## Upgrades
+
+- [Upgrade and install receipts](upgrade.md)
+
 ## Security
 
 - [Mandatory security requirements](security/requirements.md)

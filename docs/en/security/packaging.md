@@ -25,7 +25,7 @@ The output is exactly one `foo.exe`. The packager must:
 3. Resolve the `icon` / `background` source image paths: they must exist, be decodable, and satisfy size and pixel limits.
 4. Copy images into the package's `assets/` and rewrite the packaged config paths to package-internal relative paths.
 5. Build a component manifest recording each embedded file's logical name, SHA-256, size, and package-relative path.
-6. Decide whether client upgrades must preserve user data — AIP does not mandate this; the backend implements it.
+6. Write an install receipt and perform a rollback-safe upgrade merge that preserves existing unmanaged/user files. Reject an application identity or version-policy mismatch.
 7. Use the stub as the PE body and append the remaining components as resources, overlay data, or an embedded archive.
 8. Produce `foo.exe` and run a self-extraction round-trip test: parse and verify every component with the same rules used at runtime.
 9. Sign `foo.exe` and add an RFC 3161 timestamp.

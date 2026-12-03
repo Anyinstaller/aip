@@ -32,6 +32,7 @@
 ```text
 stub ── 创建管道 ──> 启动 backend ──> 启动 client
                                   │
+client ── queryInstallState ──> backend ── installState ──> client   # 可选
 client ── setInstallLocation ───────────────┐
 client ── setCreateStartMenuFolder ────────┤
 client ── setCreateDesktopShortcut ────────┤
@@ -50,7 +51,7 @@ client ── readyToExit ──> stub ── 结束 client/backend ──> stub
 顺序要求：
 
 1. client 可以随时发送设置消息；backend 记住最后一个合法值。
-2. client 在 `startInstall` 前发送当前三个设置值（推荐全部发送，至少发送被修改过的值）。
+2. client 在 `startInstall` 前可查询安装状态，并发送当前三个设置值（推荐全部发送，至少发送被修改过的值）。查询只用于预展示，backend 在 `startInstall` 时必须重新检查。
 3. backend 收到第一个 `startInstall` 后开始安装，后续 `startInstall` 忽略。
 4. backend 可以发送零次或多次 `installProgress`；client 据此更新进度，但不得把进度当作完成。
 5. backend 只能发送一次 `installFinished`，无论成功还是失败。

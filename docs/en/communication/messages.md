@@ -28,7 +28,9 @@ General rules:
 | `setInstallLocation` | client → backend | Set the install location |
 | `setCreateStartMenuFolder` | client → backend | Create a Start Menu folder or not |
 | `setCreateDesktopShortcut` | client → backend | Create a desktop shortcut or not |
-| `startInstall` | client → backend | Start the installation |
+| `queryInstallState` | client → backend | Inspect installation/upgrade state for a target directory |
+| `installState` | backend → client | Return the installed version, operation, and whether it is allowed |
+| `startInstall` | client → backend | Start installation or upgrade |
 | `installProgress` | backend → client | Advisory installation progress (optional) |
 | `installFinished` | backend → client | Installation finished (success or failure) |
 | `readyToExit` | client → stub | Client is done; the session may end |
@@ -55,6 +57,57 @@ value = 'D:\Apps\Example'
 - If the client never sends it, the backend uses `defaults.installLocation`.
 - After `startInstall`, this message no longer changes the session state.
 - Additional path security checks are in the [mandatory security requirements](../security/requirements.md).
+
+## queryInstallState
+
+Inspects whether a target directory already contains the application and whether this run is a fresh install, upgrade, reinstall, or downgrade.
+
+```toml
+type = "queryInstallState"
+location = 'D:\Apps\Example'
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `location` | string | Yes | Install directory to inspect; validation matches `setInstallLocation` |
+
+- It does not change the current `setInstallLocation` value and does not start installation.
+- It may be repeated before `startInstall`; the latest result corresponds to its own `location`.
+- The backend must inspect the directory and `.aip-install.toml` receipt read-only.
+- Older backends ignore this unknown message, so the client must not make it an installation prerequisite.
+
+## installState
+
+The backend response to `queryInstallState`.
+
+```toml
+type = "installState"
+valid = true
+installed = true
+operation = "upgrade"
+allowed = true
+currentVersion = "1.0.0"
+currentVersionCode = 10000
+version = "1.1.0"
+versionCode = 11000
+```
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `valid` | boolean | Yes | Whether inspection succeeded; `false` requires `reason` |
+| `installed` | boolean | Yes | Whether the target contains a non-empty installation |
+| `operation` | string | Yes | `install`, `upgrade`, `reinstall`, or `downgrade` |
+| `allowed` | boolean | Yes | Whether version policy allows this operation |
+| `currentVersion` | string | No | Display version of the installed release |
+| `currentVersionCode` | integer | No | Ordering code of the installed release |
+| `version` | string | No | Display version of this installer |
+| `versionCode` | integer | No | Ordering code of this installer |
+| `reason` | string | Conditionally | Human-readable reason when `valid = false` or `allowed = false` |
+
+- This message is UI guidance, not an installation result.
+- At `startInstall`, the backend must inspect again and enforce the same policy; it must not trust previously displayed state.
+- `installFinished` remains the only completion signal.
+- Version ordering, downgrade policy, and receipt semantics are in [Upgrade and install receipts](../upgrade.md).
 
 ## setCreateStartMenuFolder
 
@@ -157,6 +210,7 @@ Success:
 ```toml
 type = "installFinished"
 success = true
+operation = "upgrade"
 ```
 
 Failure:
@@ -171,6 +225,7 @@ error = "Access denied while writing the install directory"
 | --- | --- | --- | --- |
 | `success` | boolean | Yes | Whether installation succeeded |
 | `error` | string | Required on failure; optional on success | Human-readable error |
+| `operation` | string | No | Completed operation: `install`, `upgrade`, `reinstall`, or `downgrade` |
 
 - At most once per session; if `startInstall` was processed, it must be sent once.
 - On `success = false`, `error` must be present and must not contain NUL.

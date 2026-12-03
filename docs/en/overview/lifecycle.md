@@ -32,6 +32,7 @@
 ```text
 stub ── create pipes ──> launch backend ──> launch client
                                   │
+client ── queryInstallState ──> backend ── installState ──> client   # optional
 client ── setInstallLocation ───────────────┐
 client ── setCreateStartMenuFolder ────────┤
 client ── setCreateDesktopShortcut ────────┤
@@ -50,7 +51,7 @@ client ── readyToExit ──> stub ── terminate client/backend ──> s
 Ordering requirements:
 
 1. The client may send settings at any time; the backend remembers the last valid value.
-2. Before `startInstall`, the client sends its current three settings (preferably all of them, at least the ones the user changed).
+2. Before `startInstall`, the client may query installation state and must send its current three settings (preferably all of them, at least the ones the user changed). The query is advisory; the backend rechecks at `startInstall`.
 3. The backend starts the installation on the first `startInstall`; later `startInstall` messages are ignored.
 4. The backend may send zero or more `installProgress` messages; the client updates progress but must never treat progress as completion.
 5. The backend sends exactly one `installFinished`, whether the installation succeeds or fails.

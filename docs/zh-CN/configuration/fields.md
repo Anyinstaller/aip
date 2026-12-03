@@ -7,6 +7,9 @@
 ```toml
 protocol = 1
 name = "示例应用"
+appId = "com.example.app"         # 推荐
+version = "1.2.3"                 # 推荐
+versionCode = 10203               # 推荐；升级排序依据
 icon = "assets/icon.ico"          # 可选
 background = "assets/bg.avif"     # 可选
 
@@ -20,6 +23,10 @@ createDesktopShortcut = true
 | --- | --- | --- | --- | --- |
 | `protocol` | integer | 是 | 无 | AIP 协议号，当前必须为 `1` |
 | `name` | string | 是 | 无 | 应用显示名称 |
+| `appId` | string | 否 | `name` | 稳定应用标识；强烈建议显式提供 |
+| `version` | string | 否 | 无 | 用于展示的应用版本 |
+| `versionCode` | integer | 否 | 无 | 单调递增版本码；升级/降级的排序依据 |
+| `upgrade.allowDowngrade` | boolean | 否 | `false` | 是否允许安装更低 `versionCode` |
 | `icon` | string | 否 | Anyinstaller 默认图标 | 图标路径；源配置为本机路径，打包后为包内路径 |
 | `background` | string | 否 | 白色 | 背景；图片路径或视觉效果/颜色 |
 | `defaults.installLocation` | string | 是 | 无 | 默认安装位置 |
@@ -48,6 +55,49 @@ name = "示例应用"
 - 不得包含控制字符。
 - 包含 Windows 文件名非法字符（`\ / : * ? " < > |`）时，backend 在创建文件/文件夹时必须替换为 `_`，并去掉结尾的点和空格。
 - `name` 不参与 `defaults.installLocation` 的计算；默认安装位置单独给出。
+
+## appId
+
+```toml
+appId = "com.example.app"
+```
+
+- 可选；省略时使用 `name` 作为应用身份。
+- 只能包含 ASCII 字母、数字、`.`、`-`、`_`，长度 1–128。
+- 必须跨版本保持稳定。修改 `name` 不应改变 `appId`。
+- backend 用它在安装收据中判断目标目录是否属于同一个应用；不匹配时必须拒绝覆盖。
+
+## version
+
+```toml
+version = "1.2.3"
+```
+
+- 可选，长度 1–64，不得包含控制字符。
+- 只用于用户界面展示，不参与升降级比较。
+- 建议使用 SemVer，但 AIP 不强制解析 SemVer。
+
+## versionCode
+
+```toml
+versionCode = 10203
+```
+
+- 可选，非负整数；值越大表示版本越新。
+- 是升级、重装和降级的唯一排序依据。
+- 新版本 `versionCode` 小于已安装值时属于降级，默认拒绝；只有 `[upgrade] allowDowngrade = true` 才允许。
+- 缺少版本码时，双方版本字符串相同视为重装，否则按未知顺序的升级处理。
+
+## upgrade.allowDowngrade
+
+```toml
+[upgrade]
+allowDowngrade = false
+```
+
+- 可选表；缺省为 `false`。
+- `false` 时 backend 必须拒绝比已安装版本更低的 `versionCode`。
+- `true` 只放宽版本排序限制，不绕过路径、签名、哈希或安装收据归属校验。
 
 ## icon
 
@@ -112,8 +162,14 @@ createDesktopShortcut = true
 ```toml
 protocol = 1
 name = "示例应用"
+appId = "com.example.app"
+version = "1.2.3"
+versionCode = 10203
 icon = "assets/icon.ico"
 background = "acrylic"
+
+[upgrade]
+allowDowngrade = false
 
 [defaults]
 installLocation = '%LocalAppData%\Programs\示例应用'

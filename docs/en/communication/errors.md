@@ -31,6 +31,16 @@
 | Duplicate `startInstall` | First one takes effect; later ones are ignored |
 | Duplicate `readyToExit` | First one takes effect; the stub is already shutting down |
 
+## Upgrade errors
+
+| Condition | Behavior |
+| --- | --- |
+| Invalid `queryInstallState.location` | Return `installState valid = false`, `allowed = false`, and `reason`; change no state |
+| Malformed `installState` | The client ignores that message and must not end the session because of it; installation may continue |
+| Invalid `.aip-install.toml`, unsupported schema, or app identity mismatch | Abort with `installFinished success = false`; leave the existing installation unchanged |
+| Lower `versionCode` with `allowDowngrade = false` | Reject the downgrade and report failure |
+| Upgrade copy failure or post-commit shortcut failure | Roll back to the previous installation and backup |
+
 ## Timeouts
 
 | Item | Value |

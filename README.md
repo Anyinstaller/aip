@@ -24,6 +24,8 @@ AIP (Anyinstaller Protocol) defines the components, single-file package layout, 
   Pipe frames carry TOML with a 4-byte little-endian length prefix.
 - 所有安全要求都是强制项，没有“可选安全项”。  
   Every security requirement is mandatory; there are no optional security features.
+- AIP v1 提供向后兼容的升级扩展：`appId` / `versionCode`、`queryInstallState` 和 `.aip-install.toml` 安装收据。
+  AIP v1 includes a backward-compatible upgrade profile: `appId` / `versionCode`, `queryInstallState`, and the `.aip-install.toml` receipt.
 - 单文件包、启动参数、资源路径重写和签名要求见文档。  
   See the documentation for the single-file package, startup arguments, asset path rewriting, and signing requirements.
 

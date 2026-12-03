@@ -20,7 +20,7 @@ AIP v1 只支持 Windows。一个安装包由三个进程组成：stub、client�
 | **stub** | 是 | 校验包、创建管道、启动 client/backend、双向中继、结束会话 |
 | **client** | 是 | 显示 GUI、收集设置、发送开始安装、显示结果 |
 | **backend** | 是 | 记住设置、解压 payload、创建快捷方式、报告完成 |
-| **config.toml** | 是 | 协议号、名称、图标、背景和默认选项 |
+| **config.toml** | 是 | 协议号、应用身份/版本、图标、背景和默认选项 |
 | **payload.zip** | 是 | 要安装的应用本体 |
 | **可选资源** | 否 | 背景图、图标、运行库、许可证等，全部内嵌在 `foo.exe` 中 |
 
@@ -44,6 +44,7 @@ client 是安装界面进程：
 
 - 读取运行时的 `config.toml`，用 `name`、`icon`、`background` 和 `[defaults]` 构造界面。
 - 允许用户修改安装位置、开始菜单文件夹开关和桌面快捷方式开关。
+- 可在开始安装前发送 `queryInstallState`，展示全新安装或升级信息。
 - 发送 `setInstallLocation`、`setCreateStartMenuFolder`、`setCreateDesktopShortcut`，然后发送 `startInstall`。
 - 接收 `installFinished`，显示成功或失败结果。
 - 在界面工作全部完成后发送 `readyToExit`。
@@ -56,8 +57,9 @@ backend 是安装执行者：
 
 - 从 `config.toml` 的 `[defaults]` 初始化本次会话状态。
 - 接收 client 的设置，按“后发有效”规则更新状态。
-- 收到 `startInstall` 后，严格校验安装位置和包内资源。
-- 把 `payload.zip` 解压到安装位置。
+- 收到 `startInstall` 后，严格校验安装位置、包内资源、应用身份和版本策略。
+- 把 `payload.zip` 解压到私有暂存目录；已有安装时保留非托管文件并覆盖升级。
+- 成功安装后写入 `.aip-install.toml` 安装收据。
 - 根据开关创建当前用户的开始菜单文件夹和桌面快捷方式；具体快捷方式目标由 backend 根据 payload 决定。
 - 发送一次 `installFinished`。
 
@@ -73,4 +75,4 @@ backend 不负责常规 GUI。所有安装路径校验、快捷方式目标校�
 
 ## 版本
 
-当前规范为 **AIP v1**，对应 `config.toml` 中的 `protocol = 1`。不兼容修改必须提升协议号，详见 [版本与兼容性](../versioning.md)。
+当前规范为 **AIP v1**，对应 `config.toml` 中的 `protocol = 1`。升级字段、状态消息和安装收据是 AIP v1 的向后兼容增补。不兼容修改仍必须提升协议号，详见 [版本与兼容性](../versioning.md)。

@@ -33,6 +33,10 @@ AIP 把安装包拆成三个进程：
 - [字段说明](configuration/fields.md)
 - [背景](configuration/background.md)
 
+## 升级
+
+- [升级与安装收据](upgrade.md)
+
 ## 安全
 
 - [强制安全要求](security/requirements.md)

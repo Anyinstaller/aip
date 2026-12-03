@@ -65,8 +65,8 @@ stub 启动两个独立进程时，只传管道名：
 
 ## 中继规则
 
-- client → stub → backend：三个 `set*` 和 `startInstall`。
-- backend → stub → client：`installFinished`。
+- client → stub → backend：可选 `queryInstallState`、三个 `set*` 和 `startInstall`。
+- backend → stub → client：`installState`、可选 `installProgress` 和 `installFinished`。
 - client → stub：`readyToExit`，由 stub 消费。
 - stub 必须按接收顺序转发，不得重排、合并或重新序列化 TOML 正文。
 - stub 只解析帧的 `type` 以识别 `readyToExit`；未知类型照常转发。

@@ -19,6 +19,9 @@
 
 protocol = 1
 name = "Example App"
+appId = "com.example.app"
+version = "1.0.0"
+versionCode = 10000
 
 # 打包器把源配置中的本机图标嵌入并重写为包内路径。
 # The packager embeds the source icon and rewrites it to a package path.
@@ -32,6 +35,9 @@ background = "assets/background.avif"
 # If the source config uses a visual effect or solid color, keep it as-is:
 # background = "acrylic"
 # background = "#FFFFFF"
+
+[upgrade]
+allowDowngrade = false
 
 [defaults]
 installLocation = '%LocalAppData%\Programs\Example App'

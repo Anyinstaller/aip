@@ -31,6 +31,16 @@
 | `startInstall` 重复 | 第一次生效，后续忽略 |
 | `readyToExit` 重复 | 第一次生效，stub 已进入关闭流程 |
 
+## 升级相关错误
+
+| 条件 | 行为 |
+| --- | --- |
+| `queryInstallState` 的 `location` 非法 | backend 返回 `installState valid = false`、`allowed = false` 和 `reason`，不修改任何状态 |
+| `installState` 字段非法 | client 忽略该消息，不得因此终止会话；仍可调用 `startInstall` |
+| `.aip-install.toml` 无效、schema 不支持或应用身份不匹配 | backend 拒绝安装并发送 `installFinished success = false`；现有安装目录保持不变 |
+| 新 `versionCode` 更低且 `allowDowngrade = false` | backend 拒绝降级并发送失败结果 |
+| 升级复制失败或提交后快捷方式失败 | backend 必须回滚到旧安装目录和备份 |
+
 ## 超时
 
 | 项目 | 值 |

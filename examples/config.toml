@@ -19,6 +19,9 @@ protocol = 1
 # 应用名称：窗口标题、开始菜单文件夹、快捷方式名称。
 # Application name: window title, Start Menu folder, shortcut name.
 name = "Example App"
+appId = "com.example.app"
+version = "1.0.0"
+versionCode = 10000
 
 # 可选：图标（推荐 .ico）。源配置可以是本机路径。
 # Optional: icon (prefer .ico). The source config may use a local path.
@@ -33,6 +36,9 @@ background = 'C:\Users\Ali\Pictures\background.avif'
 # 默认值。client 用它们初始化界面，backend 用它们初始化会话状态。
 # Defaults. The client initializes its UI from them; the backend initializes
 # session state from them.
+[upgrade]
+allowDowngrade = false
+
 [defaults]
 installLocation = '%LocalAppData%\Programs\Example App'
 createStartMenuFolder = true

@@ -28,7 +28,9 @@ value = 'D:\Apps\Example'
 | `setInstallLocation` | client → backend | 设置安装位置 |
 | `setCreateStartMenuFolder` | client → backend | 是否创建开始菜单文件夹 |
 | `setCreateDesktopShortcut` | client → backend | 是否创建桌面快捷方式 |
-| `startInstall` | client → backend | 开始安装 |
+| `queryInstallState` | client → backend | 查询目标目录的安装/升级状态 |
+| `installState` | backend → client | 返回已安装版本、操作类型和是否允许 |
+| `startInstall` | client → backend | 开始安装或升级 |
 | `installProgress` | backend → client | 安装进度（建议性，可省略） |
 | `installFinished` | backend → client | 安装完成（成功或失败） |
 | `readyToExit` | client → stub | client 已处理完毕，可以结束会话 |
@@ -59,6 +61,57 @@ value = 'D:\Apps\Example'
 - 如果 client 从未发送，backend 使用 `defaults.installLocation`。
 - 收到 `startInstall` 后，该消息不再改变本次安装状态。
 - 安装位置的额外安全校验见 [强制安全要求](../security/requirements.md)。
+
+## queryInstallState
+
+查询某个安装目录当前是否已有应用，以及本次操作应为全新安装、升级、重装还是降级。
+
+```toml
+type = "queryInstallState"
+location = 'D:\Apps\Example'
+```
+
+| 字段 | 类型 | 必需 | 说明 |
+| --- | --- | --- | --- |
+| `location` | string | 是 | 待检查的安装目录；校验规则与 `setInstallLocation` 相同 |
+
+- 不改变 `setInstallLocation` 的当前值，也不启动安装。
+- 可在 `startInstall` 前重复发送；最后一次查询结果对应当次 `location`。
+- backend 必须只读检查目标目录和 `.aip-install.toml` 安装收据，不得修改安装目录。
+- 旧 backend 会按未知消息忽略该请求，因此 client 不得把它当作安装前置条件。
+
+## installState
+
+backend 对 `queryInstallState` 的响应。
+
+```toml
+type = "installState"
+valid = true
+installed = true
+operation = "upgrade"
+allowed = true
+currentVersion = "1.0.0"
+currentVersionCode = 10000
+version = "1.1.0"
+versionCode = 11000
+```
+
+| 字段 | 类型 | 必需 | 说明 |
+| --- | --- | --- | --- |
+| `valid` | boolean | 是 | 查询是否成功；`false` 时必须提供 `reason` |
+| `installed` | boolean | 是 | 目标目录是否已有非空安装 |
+| `operation` | string | 是 | `install`、`upgrade`、`reinstall` 或 `downgrade` |
+| `allowed` | boolean | 是 | 按版本策略是否允许本次操作 |
+| `currentVersion` | string | 否 | 已安装版本的展示值 |
+| `currentVersionCode` | integer | 否 | 已安装版本的排序值 |
+| `version` | string | 否 | 本次安装器的展示版本 |
+| `versionCode` | integer | 否 | 本次安装器的排序值 |
+| `reason` | string | 条件必需 | `valid = false` 或 `allowed = false` 时的可读原因 |
+
+- 该消息只用于 UI 预展示，不是安装结果。
+- `startInstall` 时 backend 必须重新检查并执行相同策略，不能信任 client 显示的旧状态。
+- `installFinished` 仍是唯一完成信号。
+- `versionCode` 的排序、降级策略和安装收据规则见 [升级与安装收据](../upgrade.md)。
 
 ## setCreateStartMenuFolder
 
