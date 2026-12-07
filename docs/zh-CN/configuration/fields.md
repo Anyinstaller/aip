@@ -97,7 +97,7 @@ allowDowngrade = false
 
 - 可选表；缺省为 `false`。
 - `false` 时 backend 必须拒绝比已安装版本更低的 `versionCode`。
-- `true` 只放宽版本排序限制，不绕过路径、签名、哈希或安装收据归属校验。
+- `true` 只放宽版本排序限制，不绕过路径、哈希、签名（存在时）或安装收据归属校验。
 
 ## icon
 

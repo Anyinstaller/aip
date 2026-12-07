@@ -34,7 +34,7 @@ AIP does not mandate a specific container format for `foo.exe`. The packager may
 
 1. The final artifact is one `foo.exe` with no sidecar files.
 2. Every runtime dependency is inside `foo.exe`, including client, backend, config, payload, and libraries.
-3. The stub can verify the signature and embedded component integrity at startup.
+3. The stub can verify embedded component integrity at startup and verify the signature when one is present.
 4. The stub can extract embedded components into a private session directory and make that directory the current working directory for client/backend.
 
 `stub.exe`, `client.exe`, and `backend.exe` are logical names. The container may rename them, but it must guarantee:
@@ -48,7 +48,7 @@ AIP does not mandate a specific container format for `foo.exe`. The packager may
 
 When `foo.exe` starts, the stub prepares the runtime environment:
 
-1. Verify the Authenticode signature of `foo.exe` with `WinVerifyTrust`.
+1. If `foo.exe` is signed, verify its Authenticode signature with `WinVerifyTrust`; unsigned packages proceed.
 2. Verify the SHA-256 hashes in the embedded component manifest.
 3. Create a private session directory at `%LOCALAPPDATA%\Anyinstaller\Sessions\<random ID>`.
 4. Extract every required component except the running stub into the session directory:

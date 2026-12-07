@@ -34,7 +34,7 @@ AIP 不规定 `foo.exe` 的具体容器格式。打包器可以把 stub 作为 P
 
 1. 最终只有一个 `foo.exe`，没有 sidecar 文件。
 2. 所有运行必需的文件都在 `foo.exe` 内，包括 client、backend、config、payload 和依赖库。
-3. stub 能在启动时验证签名和内嵌组件完整性。
+3. stub 能在启动时验证内嵌组件完整性，并在存在签名时验证签名。
 4. stub 能把内嵌组件释放到私有会话目录，并让 client/backend 以该目录为当前工作目录。
 
 `stub.exe`、`client.exe`、`backend.exe` 是逻辑名称。容器可以重命名它们，但必须保证：
@@ -48,7 +48,7 @@ AIP 不规定 `foo.exe` 的具体容器格式。打包器可以把 stub 作为 P
 
 `foo.exe` 启动后，stub 按以下顺序准备运行环境：
 
-1. 用 `WinVerifyTrust` 校验 `foo.exe` 的 Authenticode 签名。
+1. 如果 `foo.exe` 已签名，用 `WinVerifyTrust` 校验其 Authenticode 签名；未签名包继续运行。
 2. 校验内嵌组件清单中的 SHA-256 哈希。
 3. 在 `%LOCALAPPDATA%\Anyinstaller\Sessions\<随机ID>` 创建私有会话目录。
 4. 把 `stub.exe` 以外的必需组件释放到会话目录：

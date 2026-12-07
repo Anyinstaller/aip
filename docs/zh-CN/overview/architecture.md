@@ -28,7 +28,7 @@ AIP v1 只支持 Windows。一个安装包由三个进程组成：stub、client�
 
 stub 是 `foo.exe` 的入口和会话所有者：
 
-- 校验 `foo.exe` 的 Authenticode 签名和内嵌组件哈希。
+- 存在签名时校验 `foo.exe` 的 Authenticode 签名，并始终校验内嵌组件哈希。
 - 读取 `config.toml`，校验协议号和必填字段。
 - 创建私有会话目录，释放 `client.exe`、`backend.exe`、`config.toml`、`payload.zip` 和资源。
 - 生成随机会话 ID，创建两条命名管道。
@@ -67,11 +67,11 @@ backend 不负责常规 GUI。所有安装路径校验、快捷方式目标校�
 
 ## 信任模型
 
-- `foo.exe` 是唯一可信入口；发布包必须签名并通过 stub 自校验。
+- `foo.exe` 是唯一可信入口；签名是可选增强，但存在签名时必须有效并通过 stub 自校验。
 - client 和 backend 都由 stub 从私有会话目录启动，不能读取任意本地资源路径。
 - client 与 backend 之间没有直接管道，不能绕过 stub。
 - 管道名、连接进程和消息大小都经过校验；不满足安全条件时立即中止（fail closed）。
-- `config.toml`、`payload.zip` 和可选资源都内嵌在已签名的 `foo.exe` 中。
+- `config.toml`、`payload.zip` 和可选资源都内嵌在 `foo.exe` 中。
 
 ## 版本
 

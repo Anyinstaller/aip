@@ -5,7 +5,7 @@
 ## 启动
 
 1. 用户运行 `foo.exe`。
-2. stub 校验自身签名和内嵌组件哈希；失败则显示错误并退出。
+2. stub 在存在签名时校验自身签名，并始终校验内嵌组件哈希；失败则显示错误并退出。
 3. stub 读取并校验 `config.toml`；协议号不支持或必填项缺失则拒绝运行。
 4. stub 创建私有会话目录，释放 client、backend、config、payload 和可选资源。
 5. stub 生成随机会话 ID，创建两条命名管道：
@@ -69,7 +69,7 @@ client ── readyToExit ──> stub ── 结束 client/backend ──> stub
 
 ## 失败与取消
 
-- 签名、哈希、配置或管道安全校验失败：立即中止，不执行安装。
+- 无效或不受信任的签名、哈希、配置或管道安全校验失败：立即中止，不执行安装。允许未签名包。
 - client 在未发送 `readyToExit` 时断开：stub 视为取消，结束 backend 并清理；backend 必须使用暂存目录，避免留下半安装状态。
 - backend 在 `installFinished` 前断开：stub 关闭 client 管道，client 按失败处理，stub 清理。
 - backend 在 `installFinished` 后退出：正常；stub 保持 client 管道直到 `readyToExit`。

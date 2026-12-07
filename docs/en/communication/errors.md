@@ -4,7 +4,7 @@
 
 ## Principles
 
-- **Fail closed.** Any failure of signature, hash, config, pipe, path, or extraction security checks must abort the installation; never fall back to an unsafe behavior.
+- **Fail closed.** Any failure of an invalid/untrusted signature, hash, config, pipe, path, or extraction security check must abort the installation; never fall back to an unsafe behavior. Unsigned packages are allowed.
 - **Never fabricate results.** The stub must not send `installFinished` on behalf of the backend.
 - **Readable errors.** User-facing errors must be UTF-8 text, contain no NUL, and reveal no keys or tokens.
 - **Clean up.** Every failure path must terminate children, close pipes, and delete the session directory.
@@ -14,7 +14,7 @@
 | Scenario | Handling |
 | --- | --- |
 | `config.toml` missing, TOML syntax error, unsupported protocol, missing required field | Stub shows an error and exits; no pipes, no client/backend |
-| `foo.exe` signature invalid/untrusted or hash manifest mismatch | Stub aborts; no extraction, no launch |
+| `foo.exe` signature present but invalid/untrusted, or hash manifest mismatch | Stub aborts; no extraction, no launch |
 | Child does not connect to its pipe within 30 seconds | Stub ends the session and exits |
 | Connecting PID does not match the child launched by the stub | Stub disconnects and aborts; this is a security failure |
 | Invalid frame length, non-UTF-8 body, invalid TOML, non-table root, missing string `type` | Stub treats it as a fatal protocol error and ends the session |
@@ -61,7 +61,7 @@
 
 The following must abort immediately, with no further installation:
 
-- signature, hash, PID, DACL, session directory, or path validation failure;
+- invalid/untrusted signature, hash, PID, DACL, session directory, or path validation failure;
 - install location is a protected directory, reparse point, or otherwise invalid path;
 - a ZIP entry attempts traversal, ADS, device names, symlinks, or exceeds extraction limits;
 - a package asset path escapes the package root or attempts to read an external file;

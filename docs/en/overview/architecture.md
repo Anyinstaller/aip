@@ -28,7 +28,7 @@ AIP v1 is Windows-only. An installer consists of three processes: stub, client, 
 
 The stub is the entry point of `foo.exe` and the owner of the session:
 
-- Verify the Authenticode signature of `foo.exe` and the hashes of embedded components.
+- Verify the Authenticode signature of `foo.exe` when present and always verify the hashes of embedded components.
 - Read `config.toml` and validate the protocol number and required fields.
 - Create a private session directory and extract `client.exe`, `backend.exe`, `config.toml`, `payload.zip`, and assets.
 - Generate a random session ID and create two named pipes.
@@ -67,11 +67,11 @@ The backend does not own the regular GUI. All path validation, shortcut target v
 
 ## Trust model
 
-- `foo.exe` is the only trusted entry point; release packages must be signed and self-verified by the stub.
+- `foo.exe` is the only trusted entry point; signing is optional, but any signature that is present must be valid and self-verified by the stub.
 - The client and backend are launched by the stub from a private session directory and cannot read arbitrary local asset paths.
 - There is no direct pipe between client and backend; neither can bypass the stub.
 - Pipe names, connecting processes, and message sizes are validated; any security failure aborts immediately (fail closed).
-- `config.toml`, `payload.zip`, and optional assets are embedded in the signed `foo.exe`.
+- `config.toml`, `payload.zip`, and optional assets are embedded in `foo.exe`.
 
 ## Version
 

@@ -5,7 +5,7 @@
 ## Startup
 
 1. The user runs `foo.exe`.
-2. The stub verifies its own signature and the hashes of embedded components; on failure it shows an error and exits.
+2. The stub verifies its own signature when present and always verifies the hashes of embedded components; on failure it shows an error and exits.
 3. The stub reads and validates `config.toml`; an unsupported protocol number or a missing required field aborts startup.
 4. The stub creates a private session directory and extracts client, backend, config, payload, and optional assets.
 5. The stub generates a random session ID and creates two named pipes:
@@ -69,7 +69,7 @@ Ordering requirements:
 
 ## Failure and cancellation
 
-- Signature, hash, config, or pipe security failure: abort immediately; do not install.
+- Invalid or untrusted signature, hash, config, or pipe security failure: abort immediately; do not install. Unsigned packages are allowed.
 - The client disconnects without `readyToExit`: the stub treats the session as cancelled, terminates the backend, and cleans up; the backend must use a staging directory to avoid a half-installed state.
 - The backend disconnects before `installFinished`: the stub closes the client pipe; the client treats this as failure; the stub cleans up.
 - The backend exits after `installFinished`: normal; the stub keeps the client pipe open until `readyToExit`.

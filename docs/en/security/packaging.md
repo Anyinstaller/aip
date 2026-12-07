@@ -2,7 +2,7 @@
 
 > [中文](../../zh-CN/security/packaging.md) | English · [Index](../index.md) · [Home](../../../README.md)
 
-This page defines what the packager must do and what `foo.exe` must satisfy before release. Every item is mandatory (MUST).
+This page defines what the packager must do and what `foo.exe` must satisfy before release. Packaging and integrity items are mandatory (MUST); Authenticode signing is optional but recommended.
 
 ## Packager responsibilities
 
@@ -28,8 +28,8 @@ The output is exactly one `foo.exe`. The packager must:
 6. Write an install receipt and perform a rollback-safe upgrade merge that preserves existing unmanaged/user files. Reject an application identity or version-policy mismatch.
 7. Use the stub as the PE body and append the remaining components as resources, overlay data, or an embedded archive.
 8. Produce `foo.exe` and run a self-extraction round-trip test: parse and verify every component with the same rules used at runtime.
-9. Sign `foo.exe` and add an RFC 3161 timestamp.
-10. After signing, verify the signature and manifest again to confirm the release is accepted by the stub.
+9. If signing is requested, sign `foo.exe` and add an RFC 3161 timestamp.
+10. If signed, verify the signature and manifest again to confirm the release is accepted by the stub.
 
 If any step fails, the packager must exit non-zero and must not leave a partial `foo.exe`.
 
@@ -45,21 +45,21 @@ The manifest must contain at least:
 | SHA-256 | Hash of the component's original bytes |
 | Type | Executable, config file, archive, asset |
 
-The manifest itself must be covered by the `foo.exe` signature. The stub must verify hashes both before and after extraction; any mismatch must abort.
+If `foo.exe` is signed, the manifest must be covered by that signature. The stub must always verify component hashes before and after extraction; any mismatch must abort.
 
 ## Signing
 
-1. `foo.exe` must be Authenticode-signed.
-2. It must be timestamped so the signature remains valid after the certificate expires.
-3. A trusted public code-signing certificate must be used. An EV certificate reduces SmartScreen warnings but does not replace signing and integrity verification.
-4. Signing must happen after packaging, and it must not bypass the manifest hash checks.
-5. Unsigned, test-signed, or self-signed-root packages must not be distributed.
+1. AIP v1 does not require Authenticode signing; unsigned packages are allowed.
+2. Signing is recommended when a trusted public code-signing certificate is available. A signed package must be timestamped so the signature remains valid after the certificate expires.
+3. A trusted public code-signing certificate should be used. An EV certificate reduces SmartScreen warnings but does not replace integrity verification.
+4. If signing is used, it must happen after packaging and must not bypass the manifest hash checks.
+5. Test-signed or self-signed-root packages may be used for local testing, but must not be presented as trusted production releases.
 6. The signing private key must not be stored under a path writable by the installer.
 
 ## Integrity
 
-1. At startup the stub must verify its own signature with `WinVerifyTrust`, including revocation checking.
-2. The stub must verify the manifest signature and the SHA-256 of every component.
+1. At startup the stub must verify its own signature with `WinVerifyTrust`, including revocation checking, when a signature is present. Unsigned packages are accepted; present-but-invalid or untrusted signatures are rejected.
+2. The stub must verify the SHA-256 of every component. If the package is signed, the manifest must be covered by the signature.
 3. After extraction to the session directory, hashes must be verified again to detect replacement during extraction.
 4. A verification failure must fail closed: do not launch client/backend, do not install, show a readable error.
 5. Options such as "ignore certificate errors" or "warn only" are forbidden.
@@ -96,7 +96,7 @@ The manifest itself must be covered by the `foo.exe` signature. The stub must ve
 Confirm every item before release:
 
 - [ ] `foo.exe` is the only file in the directory.
-- [ ] `foo.exe` is signed and timestamped; `signtool verify /pa /all` passes.
+- [ ] `foo.exe` signature state is intentional: unsigned is allowed; if signed, it is timestamped and `signtool verify /pa /all` passes.
 - [ ] The component manifest covers every embedded file with correct SHA-256.
 - [ ] The packaged `config.toml` contains no local absolute paths.
 - [ ] `protocol = 1`, with complete `name` and `[defaults]`.
@@ -106,4 +106,4 @@ Confirm every item before release:
 - [ ] Offline testing confirms no download behavior.
 - [ ] Process Monitor confirms no reads or writes outside the package or install location.
 
-See the [mandatory security requirements](requirements.md) for runtime security requirements.
+See the [runtime security requirements](requirements.md) for mandatory runtime security requirements.

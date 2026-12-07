@@ -97,7 +97,7 @@ allowDowngrade = false
 
 - Optional table; defaults to `false`.
 - With `false`, the backend must reject a lower `versionCode`.
-- `true` relaxes only version ordering. It never bypasses path, signature, hash, or ownership checks.
+- `true` relaxes only version ordering. It never bypasses path, hash, signature (when present), or ownership checks.
 
 ## icon
 

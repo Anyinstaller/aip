@@ -1,8 +1,8 @@
-# Mandatory security requirements
+# Mandatory runtime security requirements
 
 > [中文](../../zh-CN/security/requirements.md) | English · [Index](../index.md) · [Home](../../../README.md)
 
-AIP v1 has **no optional security items**. Every item on this page is **MUST**. Failing any one item means the implementation is not AIP v1 conformant and must not be distributed as a release package.
+AIP v1 has **no optional runtime security items**. Every runtime item on this page is **MUST**. Code signing is optional and is documented in [Packaging, signing, and integrity](packaging.md); unsigned packages are allowed, but a signature that is present must be valid and trusted.
 
 ## Threat model
 
@@ -110,7 +110,7 @@ The following threats must be assumed:
 1. All native components must enable ASLR (`/DYNAMICBASE`), DEP (`/NXCOMPAT`), CFG (`/guard:cf`), stack protection (`/GS`), and high-entropy VA (`/HIGHENTROPYVA`).
 2. Safe string and memory APIs must be used, and every length from pipes, config, ZIP, and the file system must be validated.
 3. Current-directory DLL search, `LoadLibrary` from user paths, unquoted paths, and predictable temporary file names must be avoided.
-4. Release `foo.exe` must be Authenticode-signed and timestamped; unsigned packages must not be distributed.
+4. Release `foo.exe` should be Authenticode-signed and timestamped when a trusted certificate is available. Signing is recommended, not required; unsigned packages are allowed. If a signature is present, it must be valid and trusted.
 5. Dependency libraries must come from trusted sources, receive security updates, and must not bundle versions with known exploitable vulnerabilities.
 
 ## 10. Failure, logging, and compliance
@@ -118,6 +118,6 @@ The following threats must be assumed:
 1. Any security check failure must abort immediately: no continued installation, no shortcuts, no fallback to an unsafe path.
 2. Error messages must be UTF-8 text without NUL; keys, tokens, and full credentials must never be printed.
 3. Logs must not be written into the install directory or package assets; if logging is enabled, it must go to the session directory or a user log directory and be deleted during cleanup.
-4. Every item on this page is a necessary condition for AIP v1 conformance. Implementations must not disable these requirements via config, command-line switches, or environment variables.
+4. Every runtime item on this page is a necessary condition for AIP v1 conformance. Implementations must not disable these requirements via config, command-line switches, or environment variables. Code signing remains optional as described above.
 
-See [Packaging, signing, and integrity](packaging.md) for the mandatory packaging requirements.
+See [Packaging, signing, and integrity](packaging.md) for packaging requirements and optional signing guidance.
